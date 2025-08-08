@@ -2,10 +2,18 @@ package com.example.demo.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 
 @Entity
 @Table(name = "produto")
+@Getter // Gera os getters
+@Setter // Gera os setters
+@NoArgsConstructor // Gera o construtor sem argumentos
+@AllArgsConstructor // Gera o construtor com todos os argumentos
 public class Produto {
 
     @Id
@@ -21,29 +29,4 @@ public class Produto {
 
     @Size(max = 255, message = "A descrição pode ter no máximo 255 caracteres")
     private String descricao;
-
-    public Produto() {}
-
-    public Produto(String nome, Double preco, String descricao) {
-        this.nome = nome;
-        this.preco = preco;
-        this.descricao = descricao;
-    }
-
-    public Long getId() { return id; }
-    public String getNome() { return nome; }
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-    public Double getPreco() { return preco; }
-    public void setPreco(Double preco) {
-        this.preco = preco;
-    }
-
-    public String getDescricao() {
-        return descricao;
-    }
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
-    }
 }

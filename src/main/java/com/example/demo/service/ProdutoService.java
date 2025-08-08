@@ -1,9 +1,9 @@
 package com.example.demo.service;
-
 import com.example.demo.exception.ProdutoNaoEncontradoException;
 import com.example.demo.model.Produto;
 import com.example.demo.repository.ProdutoRepository;
-import jakarta.validation.Valid;
+
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -11,11 +11,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class ProdutoService {
 
@@ -61,42 +60,48 @@ public class ProdutoService {
     }
 
     public ResponseEntity<Produto> adicionarProduto(Produto produto) {
+        log.info("Salvando novo produto: {}", produto.getNome()); // Log de INFO
         Produto novoProduto = produtoRepository.save(produto);
+        log.debug("Produto com ID {} foi salvo com sucesso.", novoProduto.getId()); // Log de DEBUG
         return ResponseEntity.status(HttpStatus.CREATED).body(novoProduto);
     }
 
-    public Produto atualizarProduto(Long id, Produto produto) {
+    public Produto atualizarProduto(Long id, Produto dto) {
+
+        log.info("Tentando atualizar produto com ID: {}", id);
 
         Produto produtoExiste = produtoRepository.findById(id)
-                .orElseThrow(() -> new ProdutoNaoEncontradoException("Produto com ID " + id + " não encontrado."));
+                .orElseThrow(() -> {
+                    log.warn("Tentativa de atualizar produto inexistente com ID: {}", id);
+                    return new ProdutoNaoEncontradoException("Produto com ID " + id + " não encontrado.");
+                });
 
-        // atualiza o produto
-        produtoExiste.setNome(produto.getNome());
-        produtoExiste.setPreco(produto.getPreco());
-        produtoExiste.setDescricao(produto.getDescricao());
+        if (dto.getNome() != null) produtoExiste.setNome(dto.getNome());
+        if (dto.getPreco() != null) produtoExiste.setPreco(dto.getPreco());
+        if (dto.getDescricao() != null) produtoExiste.setDescricao(dto.getDescricao());
 
+        log.info("Produto com ID {} foi atualizado com sucesso.", id);
         return produtoRepository.save(produtoExiste);
-
-        // modelo usado antes para atualizar
-        /*
-        Produto atualizado = produtoRepository.findById(id)
-                .map(p -> {
-                    p.setNome(produto.getNome());
-                    p.setPreco(produto.getPreco());
-                    p.setDescricao((produto.getDescricao()));
-                    return produtoRepository.save(p);
-                }).orElse(null);
-
-        return ResponseEntity.ok(atualizado);
-        */
     }
 
     public ResponseEntity<Void> deletarProduto(Long id) {
+        // Loga a tentativa de exclusão
+        log.info("Tentando deletar produto com ID: {}", id);
         produtoRepository.findById(id)
-                        .orElseThrow(() -> new ProdutoNaoEncontradoException("Produto de ID " + id + " não encontrado."));
+                        .orElseThrow(() -> {
+                            log.warn("Tentativa de deletar produto inexistente com ID: {}", id);
+                            return new ProdutoNaoEncontradoException("Produto de ID " + id + " não encontrado.");
+                        });
 
-        produtoRepository.deleteById(id);
-        return ResponseEntity.noContent().build();
+        try {
+            produtoRepository.deleteById(id);
+            log.info("Produto com ID {} foi deletado com sucesso.", id);
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            log.error("Ocorreu um erro inesperado ao deletar o produto de ID {}: {}", id, e.getMessage(), e);
+            throw new RuntimeException("Erro interno ao deletar o produto");
+        }
+
     }
 
 }

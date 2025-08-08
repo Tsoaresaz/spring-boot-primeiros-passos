@@ -1,5 +1,4 @@
 package com.example.demo.controller;
-
 import com.example.demo.model.Produto;
 
 import com.example.demo.service.ProdutoService;
@@ -7,14 +6,15 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/produtos") // Mapeamento para a versão 1
 @Tag(name = "Produtos V1", description = "Endpoints para gerenciamentos de produtos da loja")
@@ -74,14 +74,17 @@ public class ProdutoControllerV1 {
     @PostMapping
     @Operation(summary = "Adiciona um novo produto")
     public ResponseEntity<Produto> adicionarProduto(
-            @RequestBody(description = "Dados do produto a ser adicionado. A descrição é opcional.") @Valid @org.springframework.web.bind.annotation.RequestBody Produto produto
+            @Valid @RequestBody Produto produto
     ) {
         return service.adicionarProduto(produto);
     }
 
+
     @PutMapping("/{id}")
-    public Produto atualizar(@PathVariable Long id, @Valid @RequestBody Produto produto) {
-        return service.atualizarProduto(id, produto);
+    public Produto atualizarProduto(@PathVariable Long id, @Valid @RequestBody(required = true) Produto dto) {
+        log.info("Recebido para atualização: nome={}, preco={}, descricao={}",
+                dto.getNome(), dto.getPreco(), dto.getDescricao());
+        return service.atualizarProduto(id, dto);
     }
 
 
