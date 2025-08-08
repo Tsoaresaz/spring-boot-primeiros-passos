@@ -1,20 +1,23 @@
 package com.example.demo.controller;
 
 import com.example.demo.model.Produto;
-import com.example.demo.repository.ProdutoRepository;
+
 import com.example.demo.service.ProdutoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/produtos")
+@Tag(name = "Produtos", description = "Endpoints para gerenciamentos de produtos da loja")
 public class ProdutoController {
 
     private final ProdutoService service;
@@ -24,12 +27,14 @@ public class ProdutoController {
     }
 
     @GetMapping
+    @Operation(summary = "Buscar produtos", description = "Lista todos os produtos cadastrados")
     public List<Produto> listar() {
         return service.listarTodos();
     }
 
 
     @GetMapping("/{id}")
+    @Operation(summary = "Busca um produto por ID", description = "Retorna os detalhes de um produto especifico com base no seu ID")
     public ResponseEntity<Produto> buscarPorId(@PathVariable Long id) {
        Produto produto = service.buscarPorId(id);
        return ResponseEntity.ok(produto);
@@ -38,7 +43,9 @@ public class ProdutoController {
 
     // GET para prdutos com preço maior que o valor passado
     @GetMapping("/preco-maior-que")
-    public List<Produto> buscarProdutosComPrecoMaiorQue(@RequestParam Double preco) {
+    public List<Produto> buscarProdutosComPrecoMaiorQue(
+           @Parameter(description = "Passe o precço do produto sem vérgula Ex.: ?preco=3999.99") @RequestParam Double preco
+    ) {
         return service.buscarComPrecoMaiorQue(preco);
     }
 
@@ -56,16 +63,19 @@ public class ProdutoController {
 
     @GetMapping("/filtro")
     public List<Produto> buscarProdutoComFiltro(
-            @RequestParam(required = false) String nome,
-            @RequestParam(required = false) Double precoMin,
-            @RequestParam(required = false) Double precoMax
+           @Parameter(description = "Nome do produto para buscar") @RequestParam(required = false) String nome,
+           @Parameter(description = "Preço mínimo do produto") @RequestParam(required = false) Double precoMin,
+           @Parameter(description = "Preço máximo do produto") @RequestParam(required = false) Double precoMax
     ) {
         return service.buscarProdutoComFiltro(nome, precoMin, precoMax);
     }
 
 
     @PostMapping
-    public ResponseEntity<Produto> adicionarProduto(@Valid @RequestBody Produto produto) {
+    @Operation(summary = "Adiciona um novo produto")
+    public ResponseEntity<Produto> adicionarProduto(
+            @RequestBody(description = "Dados do produto a ser adicionado. A descrição é opcional.") @Valid @org.springframework.web.bind.annotation.RequestBody Produto produto
+    ) {
         return service.adicionarProduto(produto);
     }
 
