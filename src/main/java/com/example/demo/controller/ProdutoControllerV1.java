@@ -16,13 +16,13 @@ import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/produtos")
-@Tag(name = "Produtos", description = "Endpoints para gerenciamentos de produtos da loja")
-public class ProdutoController {
+@RequestMapping("/api/v1/produtos") // Mapeamento para a versão 1
+@Tag(name = "Produtos V1", description = "Endpoints para gerenciamentos de produtos da loja")
+public class ProdutoControllerV1 {
 
     private final ProdutoService service;
 
-    public ProdutoController(ProdutoService service) {
+    public ProdutoControllerV1(ProdutoService service) {
         this.service = service;
     }
 
